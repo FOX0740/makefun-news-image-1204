@@ -48,6 +48,12 @@ def check_gate(path):
 size, width, height = check_gate(SRC)
 os.makedirs(OUT_DIR, exist_ok=True)
 shutil.copyfile(SRC, DST)
-if os.path.getsize(DST) != size:
-    raise RuntimeError("copied entry.png size mismatch")
+# Verify the copy itself, not just the source: re-read the destination
+# and check its PNG signature, IHDR dimensions and byte size match.
+dsize, dwidth, dheight = check_gate(DST)
+if (dsize, dwidth, dheight) != (size, width, height):
+    raise RuntimeError(
+        f"copied entry.png mismatch: {dsize} bytes {dwidth}x{dheight} "
+        f"(source {size} bytes {width}x{height})"
+    )
 print(f"wrote {DST} {size} bytes ({width}x{height})")
